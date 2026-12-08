@@ -92,5 +92,9 @@ def format_report(payload: dict[str, Any], source: Path) -> str:
 def run_show(path: Path | None = None) -> str:
     """Load the committed report (default reports/run.json) and format it."""
     report_path = path or DEFAULT_REPORT
+    if path is None and not report_path.exists():
+        packaged = Path(__file__).parent / "_demo" / "run.json"
+        if packaged.is_file():
+            report_path = packaged
     payload = load_report(report_path)
     return format_report(payload, report_path)

@@ -253,7 +253,6 @@ def build_parser() -> argparse.ArgumentParser:
         "report",
         type=Path,
         nargs="?",
-        default=DEFAULT_REPORT,
         help=f"run-report JSON to summarize (default: {DEFAULT_REPORT})",
     )
 
@@ -608,7 +607,7 @@ def main(argv: list[str] | None = None) -> int:
             print(run_show(args.report))
         except FileNotFoundError:
             print(
-                f"no report at {args.report}; run "
+                f"no report at {args.report or DEFAULT_REPORT}; run "
                 "`python -m trace_to_eval run examples/eval_cases.yaml "
                 "--traces examples/traces --out reports/run.json` first",
                 file=sys.stderr,

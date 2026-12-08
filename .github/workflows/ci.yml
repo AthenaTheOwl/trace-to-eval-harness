@@ -29,3 +29,9 @@ jobs:
       - run: python scripts/check_schema_cache_freshness.py
       - name: validate_data_conformance
         run: python scripts/validate_data_conformance.py
+      - name: Test installed package outside the checkout
+        run: |
+          python -m pip install --no-deps .
+          cd "$(mktemp -d)"
+          trace-to-eval show
+          trace-to-eval validate trace "$GITHUB_WORKSPACE/examples/traces/bad_citation.json"

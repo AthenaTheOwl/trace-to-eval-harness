@@ -22,8 +22,9 @@ claim you can re-run, not a model's opinion you have to trust.
 
 ## Try it
 
-No arguments, no model key, offline. It reads the committed `reports/run.json` and
-prints which pinned regressions are failing, worst suite first:
+Run `trace-to-eval show` after installing the package to see which pinned
+regressions fail, worst suite first. It reads `reports/run.json` in your
+working directory when present and ships a copy of the example report.
 
 ```
 python -m trace_to_eval show
@@ -113,12 +114,10 @@ which names the six artifact types and the cross-repo schemas that gate each.
 ```powershell
 python -m pip install -e .[dev]
 python -m trace_to_eval ingest examples/traces/bad_citation.json --out eval_cases/generated.yaml
-python -m trace_to_eval from-cdcp-events ../portfolio-repo/ops/event-log --out eval_cases/cdcp
-python -m trace_to_eval evidence from-cdcp-events ../portfolio-repo/ops/event-log --out reports/run_evidence.json
+python -m trace_to_eval from-cdcp-events tests/fixtures/cdcp_events/event-log --out eval_cases/cdcp
+python -m trace_to_eval evidence from-cdcp-events tests/fixtures/cdcp_events/event-log --out reports/run_evidence.json
 python -m trace_to_eval evidence validate reports/run_evidence.json
 python -m trace_to_eval evidence validate --strict reports/run_evidence.json
-python -m trace_to_eval bundle create --run-id run-example --runtime-adapter local-baseline --run-record repo://repo/ops/run-records/run-example.json --event-ledger repo://repo/ops/event-ledger/run-example.jsonl --model-tools-fingerprint 0000000000000000000000000000000000000000000000000000000000000000 --generated-at 2026-06-17T00:00:00Z --out reports/run_bundle.json
-python -m trace_to_eval bundle validate reports/run_bundle.json
 python -m trace_to_eval validate trace examples/traces/bad_citation.json
 python -m trace_to_eval validate eval examples/eval_cases.yaml
 python -m trace_to_eval run examples/eval_cases.yaml --traces examples/traces --out reports/run.json
@@ -239,18 +238,22 @@ Claude Code, Codex, local Python, and custom factory runs.
 
 ```powershell
 python -m trace_to_eval bundle create `
-  --run-id run-example `
-  --runtime-adapter openai-agents-sdk `
-  --run-record repo://ai-field-brief/ops/run-records/run-example.json `
-  --event-ledger repo://ai-field-brief/ops/event-ledger/run-example.jsonl `
+  --portfolio-root . `
+  --run-id run-fixture000a `
+  --runtime-adapter local-baseline `
+  --run-record tests/fixtures/cdcp_events/run-records/run-fixture000a.json `
+  --event-ledger tests/fixtures/cdcp_events/event-log/2026-05-25.jsonl `
   --model-tools-fingerprint 0000000000000000000000000000000000000000000000000000000000000000 `
   --generated-at 2026-06-17T00:00:00Z `
   --replay-status not_attempted `
   --out reports/run_bundle.json
 
 python -m trace_to_eval bundle validate reports/run_bundle.json
-python -m trace_to_eval bundle compare reports/run_bundle_a.json reports/run_bundle_b.json
 ```
+
+The example uses the synthetic producer record and a placeholder model/tool
+fingerprint. For two recorded runs, `trace-to-eval bundle compare A.json B.json`
+compares their fingerprints, emitted artifacts, and replay status.
 
 The bundle does not require one vendor runtime. It requires stable refs,
 hashes, and replay status, so a reviewer can compare a custom factory run
