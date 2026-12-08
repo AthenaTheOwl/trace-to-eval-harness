@@ -127,6 +127,9 @@ python -m trace_to_eval false-success examples/false_success --out reports/false
 
 The run command writes `reports/run.json` and `reports/run.md`. Add `--fail-on-failure` when a CI gate should exit non-zero on failed cases.
 
+The event-import fixture contains one failed gate and a deliberately malformed
+line. The importer reports the skipped line and still writes the gate's eval case.
+
 ## Stateful and repeated-run checks
 
 Answer text can look correct while the system ends in the wrong state or leaves an
@@ -206,12 +209,15 @@ Run-evidence packets record what surrounded a run — inputs, tool and MCP
 surfaces, policy decisions, approval events, artifact diffs, gate results,
 trace refs, rollback refs. The published schema is
 `schemas/run-evidence.schema.json` with id
-`https://trace-to-eval.dev/schemas/v1/run-evidence.schema.json`.
+`https://trace-to-eval.dev/schemas/v2-1/run-evidence.schema.json`.
+
+With the public `ai-field-brief` checkout alongside this repo, regenerate and
+verify its W44 packet against the producer's original files.
 
 ```powershell
-python -m trace_to_eval evidence from-cdcp-events ../ai-field-brief/ops/event-log --out reports/run_evidence.json
+python -m trace_to_eval evidence from-cdcp-events ../ai-field-brief/ops/event-ledger/run-w44-20261030.jsonl --portfolio-root .. --out reports/run_evidence.json
 python -m trace_to_eval evidence validate reports/run_evidence.json
-python -m trace_to_eval evidence validate --strict reports/run_evidence.json
+python -m trace_to_eval evidence validate --strict reports/run_evidence.json --portfolio-root ..
 ```
 
 Schema validation checks packet shape. Strict validation also resolves every `repo://`
