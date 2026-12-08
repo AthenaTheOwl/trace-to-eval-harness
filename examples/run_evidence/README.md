@@ -4,6 +4,13 @@ This directory holds canonical example packets produced from real CDCP
 event logs. Each `*.packet.json` validates against
 [`schemas/run-evidence.schema.json`](../../schemas/run-evidence.schema.json).
 
+The five `run-w45-20261208` through `run-w49-20261208` packets come from the
+December 8 retrospective publication run for each issue. Each ledger contains
+18 events and 16 gate results. Their content refs point to the edition
+revision. The run-record and event-log refs point to the later revision that
+actually added those records. The timestamps describe December 8 publishing
+activity. [Original ledgers](https://github.com/AthenaTheOwl/ai-field-brief/tree/cb0c388fef02f79d84e3f45e691ffef3cca472c5/ops/event-ledger)
+
 Packets in this directory follow the v2.1 packet shape
 ([`DEC-TTE-009`](../../decisions/DEC-TTE-009-packet-generator-resolves-repo-uris.md)
 amends

@@ -12,7 +12,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 from pathlib import Path
+
+from trace_to_eval.run_evidence import _producer_repo_ref
+from trace_to_eval.uri import pinned_file
+
 
 import pytest
 
@@ -164,3 +169,33 @@ def test_evidence_validate_strict_uses_default_portfolio_root(
     assert exit_code == 0
     captured = capsys.readouterr()
     assert "re-hash matches stored hashes" in captured.out
+
+
+def test_later_committed_ledger_needs_its_own_pin(tmp_path: Path) -> None:
+    repo = tmp_path / "producer"
+    repo.mkdir()
+
+    def git(*args: str) -> str:
+        return subprocess.check_output(
+            ["git", "-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", *args],
+            text=True,
+        ).strip()
+
+    git("init", "-q")
+    (repo / ".gitattributes").write_bytes(b"*.jsonl text eol=lf\n")
+    git("add", ".gitattributes")
+    git("commit", "-qm", "before run")
+    before = git("rev-parse", "HEAD")
+    path = repo / "run.jsonl"
+    path.write_bytes(b'{"event":"passed"}\r\n')
+    git("add", "run.jsonl")
+    git("commit", "-qm", "record run")
+    after = git("rev-parse", "HEAD")
+    with pytest.raises(ValueError, match="absent at pinned revision"):
+        pinned_file(f"repo://producer@{before}/run.jsonl", tmp_path)
+    ref = _producer_repo_ref({"sandbox_image_ref": f"repo://producer@{before}/"}, path, "run.jsonl", tmp_path)
+    assert ref == f"repo://producer@{after}/run.jsonl"
+    assert pinned_file(ref, tmp_path) == b'{"event":"passed"}\n'
+    path.write_bytes(b'{"event":"changed"}\n')
+    with pytest.raises(ValueError, match="working file differs"):
+        pinned_file(ref, tmp_path)

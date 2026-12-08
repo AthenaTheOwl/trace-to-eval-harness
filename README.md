@@ -212,18 +212,21 @@ trace refs, rollback refs. The published schema is
 `https://trace-to-eval.dev/schemas/v2-1/run-evidence.schema.json`.
 
 With the public `ai-field-brief` checkout alongside this repo, regenerate and
-verify its W44 packet against the producer's original files.
+verify its W49 packet against the producer's original files.
 
 ```powershell
-python -m trace_to_eval evidence from-cdcp-events ../ai-field-brief/ops/event-ledger/run-w44-20261030.jsonl --portfolio-root .. --out reports/run_evidence.json
+python -m trace_to_eval evidence from-cdcp-events ../ai-field-brief/ops/event-ledger/run-w49-20261208.jsonl --portfolio-root .. --out reports/run_evidence.json
 python -m trace_to_eval evidence validate reports/run_evidence.json
 python -m trace_to_eval evidence validate --strict reports/run_evidence.json --portfolio-root ..
 ```
 
-Schema validation checks packet shape. Strict validation also resolves every `repo://`
-reference in the current portfolio checkout and re-hashes the canonical Run record,
-event ledger, and artifacts. A fresh W31 packet passes this check; older examples whose
-source files changed or disappeared fail with the exact stale reference.
+The five December 8 publication runs cover W45 through W49. Each records 18 events,
+including 16 gate results. Their brief content and later publication records live
+at different revisions. Strict validation in a Git checkout checks that the
+referenced revision contains the file, the working copy matches its Git blob,
+and the stored digest matches. Git line-ending normalization applies before
+comparison. An exported directory without Git history supports only the local
+file check. [Five publication ledgers](https://github.com/AthenaTheOwl/ai-field-brief/tree/cb0c388fef02f79d84e3f45e691ffef3cca472c5/ops/event-ledger)
 
 The committed packet set can also be inspected as one producer dashboard, while the
 audit summary records successful and failed CLI use:

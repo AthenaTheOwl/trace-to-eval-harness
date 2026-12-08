@@ -31,7 +31,7 @@ from .run_evidence import (
 )
 from .runner import run_eval_file
 from .show import DEFAULT_REPORT, run_show
-from .uri import resolve_ref
+from .uri import pinned_file, resolve_ref
 from .validate_chain import ChainValidationError, run_validate_chain
 from .validation import schema_kinds, validate_document
 
@@ -85,9 +85,17 @@ def _strict_rehash_packet(
         if path is None:
             failures.append((kind, f"ref does not resolve to a file: {ref}"))
             continue
-        actual = (
-            _sha256_run_record(path) if kind == "run_record" else _sha256_file(path)
-        )
+        try:
+            pinned = pinned_file(ref, portfolio_root)
+        except ValueError as exc:
+            failures.append((kind, str(exc)))
+            continue
+        if kind == "run_record":
+            actual = _sha256_run_record(path)
+        elif pinned is not None:
+            actual = hashlib.sha256(pinned).hexdigest()
+        else:
+            actual = _sha256_file(path)
         if actual is None:
             failures.append((kind, f"could not read resolved path: {path}"))
             continue
@@ -108,7 +116,12 @@ def _strict_rehash_packet(
         if path is None:
             failures.append(("artifact", f"ref does not resolve: {ref}"))
             continue
-        actual = _sha256_file(path)
+        try:
+            pinned = pinned_file(ref, portfolio_root)
+        except ValueError as exc:
+            failures.append(("artifact", str(exc)))
+            continue
+        actual = hashlib.sha256(pinned).hexdigest() if pinned is not None else _sha256_file(path)
         if actual is None:
             failures.append(("artifact", f"could not read resolved path: {path}"))
             continue

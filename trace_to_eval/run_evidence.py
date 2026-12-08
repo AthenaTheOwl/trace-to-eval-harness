@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .cdcp_events import CdcpEvent, JsonLineError, discover_event_log_files, parse_event_logs
-from .uri import parse_repo_uri, resolve_ref
+from .uri import git_output, parse_repo_uri, pinned_file, resolve_ref
 from .validation import validate_document
 
 OUTPUT_FILENAME = "run_evidence.json"
@@ -108,10 +108,9 @@ def _as_list(value: Any) -> list[Any]:
     return [value]
 
 
-def _sha256_path(path: Path) -> str:
-    digest = hashlib.sha256()
-    digest.update(path.read_bytes())
-    return f"sha256:{digest.hexdigest()}"
+def _source_digest(ref: str, path: Path, portfolio_root: Path) -> str:
+    data = pinned_file(ref, portfolio_root)
+    return hashlib.sha256(path.read_bytes() if data is None else data).hexdigest()
 
 
 def _sha256_bytes_hex(data: bytes) -> str:
@@ -539,7 +538,27 @@ def _producer_repo_ref(
         parsed = parse_repo_uri(sandbox_ref)
         if parsed is not None:
             repo, sha, _path = parsed
-            return f"repo://{repo}@{sha}/{rel_path_under_repo.lstrip('/')}"
+            root = portfolio_root / repo
+            rel = rel_path_under_repo.lstrip("/")
+            ref = f"repo://{repo}@{sha}/{rel}"
+            if not (root / ".git").exists():
+                return ref
+            if file_path.resolve().is_relative_to(root.resolve()):
+                rel = file_path.resolve().relative_to(root.resolve()).as_posix()
+                ref = f"repo://{repo}@{sha}/{rel}"
+                try:
+                    pinned_file(ref, portfolio_root)
+                    return ref
+                except ValueError:
+                    # Run and event records are often committed after the code that ran.
+                    last = git_output(root, "log", "-1", "--format=%H", "--", rel)
+                    if last and last.strip():
+                        ref = f"repo://{repo}@{last.decode().strip()}/{rel}"
+                        try:
+                            pinned_file(ref, portfolio_root)
+                            return ref
+                        except ValueError:
+                            pass  # Keep an uncommitted input as a local path.
     # Legacy fallback: portfolio-relative posix path.
     try:
         return file_path.resolve().relative_to(portfolio_root).as_posix()
@@ -600,7 +619,7 @@ def _build_artifact_refs_and_hashes(
         resolved = _resolve_artifact_path(producer_root, artifact_id, portfolio_root)
         if resolved is not None:
             try:
-                digest = _sha256_bytes_hex(resolved.read_bytes())
+                digest = _source_digest(artifact_id, resolved, portfolio_root)
                 hashes.append({"ref": artifact_id, "hash": digest})
             except OSError:
                 pass
@@ -616,15 +635,6 @@ def build_run_evidence_from_cdcp_events(
     portfolio_root = (portfolio_root or default_portfolio_root()).resolve()
     files = discover_event_log_files(path)
     events, line_errors = parse_event_logs(path)
-    input_refs = [
-        {
-            "kind": "event-log",
-            "uri": file.as_posix(),
-            "hash": _sha256_path(file),
-            "description": "CDCP event log input",
-        }
-        for file in files
-    ]
 
     # Pick the canonical source ledger path used for hashing + ref. When the
     # caller pointed at a single file this is unambiguous; when they pointed
@@ -636,7 +646,6 @@ def build_run_evidence_from_cdcp_events(
     )
     producer_run_id = record["id"]
     run_record_hash = _sha256_bytes_hex(canonical_run_record_bytes(record))
-    event_log_hash = _sha256_bytes_hex(primary_event_log.read_bytes())
 
     gate_results: list[dict[str, Any]] = []
     policy_decisions: list[dict[str, Any]] = []
@@ -669,13 +678,17 @@ def build_run_evidence_from_cdcp_events(
     # Producer-side refs: prefer repo:// URI when the Run record carries a
     # repo:// sandbox_image_ref (so the packet is portable across machines).
     run_record_rel = f"ops/run-records/{producer_run_id}.json"
-    event_log_rel = f"ops/event-ledger/{primary_event_log.name}"
     run_record_ref_str = _producer_repo_ref(
         record, located_record_path, run_record_rel, portfolio_root
     )
-    event_log_ref_str = _producer_repo_ref(
-        record, primary_event_log, event_log_rel, portfolio_root
-    )
+    input_refs = []
+    for file in files:
+        ref = _producer_repo_ref(record, file, f"ops/event-ledger/{file.name}", portfolio_root)
+        digest = _source_digest(ref, file, portfolio_root)
+        input_refs.append({"kind": "event-log", "uri": ref, "hash": f"sha256:{digest}",
+                           "description": "CDCP event log input"})
+    event_log_ref_str = input_refs[0]["uri"]
+    event_log_hash = input_refs[0]["hash"].removeprefix("sha256:")
 
     packet: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
