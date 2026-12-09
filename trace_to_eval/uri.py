@@ -51,8 +51,14 @@ def git_output(repo: Path, *args: str) -> bytes | None:
     return result.stdout if result.returncode == 0 else None
 
 
-def pinned_file(ref: str, portfolio_root: Path) -> bytes | None:
-    """Read a Git pin and check that its clean blob matches the local file."""
+def pinned_file(ref: str, portfolio_root: Path, *, match_working: bool = False) -> bytes | None:
+    """Read the file a Git pin names, as it was at the pinned revision.
+
+    A pin names content at a revision. The file may have been corrected since,
+    so a later edit to the working copy does not invalidate an older pin.
+    Pass ``match_working=True`` when choosing a pin for the file as it is now:
+    the candidate revision must then hold exactly the working content.
+    """
     parsed = parse_repo_uri(ref)
     if parsed is None:
         return None
@@ -67,9 +73,10 @@ def pinned_file(ref: str, portfolio_root: Path) -> bytes | None:
     expected = git_output(repo, "rev-parse", "--verify", spec)
     if not expected:
         raise ValueError(f"file absent at pinned revision: {ref}")
-    actual = git_output(repo, "hash-object", f"--path={relative}", "--", str(path))
-    if actual != expected:
-        raise ValueError(f"working file differs from pinned revision: {ref}")
+    if match_working:
+        actual = git_output(repo, "hash-object", f"--path={relative}", "--", str(path))
+        if actual != expected:
+            raise ValueError(f"working file differs from pinned revision: {ref}")
     data = git_output(repo, "cat-file", "blob", spec)
     if data is None:
         raise ValueError(f"could not read pinned blob: {ref}")

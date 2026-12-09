@@ -547,7 +547,7 @@ def _producer_repo_ref(
                 rel = file_path.resolve().relative_to(root.resolve()).as_posix()
                 ref = f"repo://{repo}@{sha}/{rel}"
                 try:
-                    pinned_file(ref, portfolio_root)
+                    pinned_file(ref, portfolio_root, match_working=True)
                     return ref
                 except ValueError:
                     # Run and event records are often committed after the code that ran.
@@ -555,7 +555,7 @@ def _producer_repo_ref(
                     if last and last.strip():
                         ref = f"repo://{repo}@{last.decode().strip()}/{rel}"
                         try:
-                            pinned_file(ref, portfolio_root)
+                            pinned_file(ref, portfolio_root, match_working=True)
                             return ref
                         except ValueError:
                             pass  # Keep an uncommitted input as a local path.
