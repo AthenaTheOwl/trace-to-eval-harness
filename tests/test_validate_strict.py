@@ -197,5 +197,8 @@ def test_later_committed_ledger_needs_its_own_pin(tmp_path: Path) -> None:
     assert ref == f"repo://producer@{after}/run.jsonl"
     assert pinned_file(ref, tmp_path) == b'{"event":"passed"}\n'
     path.write_bytes(b'{"event":"changed"}\n')
+    # The pin still names what was recorded: a later edit does not rewrite history.
+    assert pinned_file(ref, tmp_path) == b'{"event":"passed"}\n'
+    # Choosing a pin for the file as it is now must reject the stale revision.
     with pytest.raises(ValueError, match="working file differs"):
-        pinned_file(ref, tmp_path)
+        pinned_file(ref, tmp_path, match_working=True)

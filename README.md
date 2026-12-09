@@ -223,8 +223,9 @@ python -m trace_to_eval evidence validate --strict reports/run_evidence.json --p
 The five December 8 publication runs cover W45 through W49. Each records 18 events,
 including 16 gate results. Their brief content and later publication records live
 at different revisions. Strict validation in a Git checkout checks that the
-referenced revision contains the file, the working copy matches its Git blob,
-and the stored digest matches. Git line-ending normalization applies before
+referenced revision contains the file and that the stored digest matches the
+file as it was at that revision. A later correction to the file leaves the
+older reference valid. Git line-ending normalization applies before
 comparison. An exported directory without Git history supports only the local
 file check. [Five publication ledgers](https://github.com/AthenaTheOwl/ai-field-brief/tree/cb0c388fef02f79d84e3f45e691ffef3cca472c5/ops/event-ledger)
 
