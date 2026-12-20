@@ -212,10 +212,10 @@ trace refs, rollback refs. The published schema is
 `https://trace-to-eval.dev/schemas/v2-1/run-evidence.schema.json`.
 
 With the public `ai-field-brief` checkout alongside this repo, regenerate and
-verify its W49 packet against the producer's original files.
+verify its [W51 packet](examples/run_evidence/run-w51-20261220.packet.json) against the producer's original files. The December 20 publication logged 21 events and 19 gate results.
 
 ```powershell
-python -m trace_to_eval evidence from-cdcp-events ../ai-field-brief/ops/event-ledger/run-w49-20261208.jsonl --portfolio-root .. --out reports/run_evidence.json
+python -m trace_to_eval evidence from-cdcp-events ../ai-field-brief/ops/event-ledger/run-w51-20261220.jsonl --portfolio-root .. --out reports/run_evidence.json
 python -m trace_to_eval evidence validate reports/run_evidence.json
 python -m trace_to_eval evidence validate --strict reports/run_evidence.json --portfolio-root ..
 ```

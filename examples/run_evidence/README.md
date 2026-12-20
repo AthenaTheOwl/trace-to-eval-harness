@@ -11,6 +11,12 @@ revision. The run-record and event-log refs point to the later revision that
 actually added those records. The timestamps describe December 8 publishing
 activity. [Original ledgers](https://github.com/AthenaTheOwl/ai-field-brief/tree/cb0c388fef02f79d84e3f45e691ffef3cca472c5/ops/event-ledger)
 
+The [December 20 Field Brief packet](run-w51-20261220.packet.json) records 21 events and 19 gate results for W51. Its brief and metadata refs point to the [published content](https://github.com/AthenaTheOwl/ai-field-brief/tree/d809bf4490f8c3dd1cbc4efce0fffc8f2d0d86da/briefs/2026-W51). Its [event log](https://github.com/AthenaTheOwl/ai-field-brief/blob/d2b3f53af86c282cfdbed60ffa5643d8efd5cd62/ops/event-ledger/run-w51-20261220.jsonl) and [run record](https://github.com/AthenaTheOwl/ai-field-brief/blob/d2b3f53af86c282cfdbed60ffa5643d8efd5cd62/ops/run-records/run-w51-20261220.json) arrived in the next revision. The gates cover publication checks. The benchmark scores printed in the article come from the papers its author cites.
+
+```bash
+python -m trace_to_eval evidence validate examples/run_evidence/run-w51-20261220.packet.json
+```
+
 Packets in this directory follow the v2.1 packet shape
 ([`DEC-TTE-009`](../../decisions/DEC-TTE-009-packet-generator-resolves-repo-uris.md)
 amends
