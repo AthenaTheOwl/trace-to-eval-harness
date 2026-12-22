@@ -13,13 +13,13 @@ matching the cross-repo `decision.schema.json` contract from
 
 The body holds five sections in this order:
 
-1. `## decision` — one or two sentences naming what was chosen.
-2. `## alternatives` — other paths considered, each with a label and
+1. `## decision`: one or two sentences naming what was chosen.
+2. `## alternatives`: other paths considered, each with a label and
    a `rejected_because` reason.
-3. `## rationale` — why the chosen path beats the alternatives.
-4. `## evidence` — pointers to artifacts, runs, benchmarks, or prior
+3. `## rationale`: why the chosen path beats the alternatives.
+4. `## evidence`: pointers to artifacts, runs, benchmarks, or prior
    decisions consulted.
-5. `## rollback` — concrete steps to undo the decision.
+5. `## rollback`: concrete steps to undo the decision.
 
 ## Filename
 

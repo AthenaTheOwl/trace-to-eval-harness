@@ -14,7 +14,7 @@ you feed it the JSON, review the generated YAML, and from then on a deterministi
 check carries the failure. No model key, no judge model, no network. The check
 either passes or it doesn't.
 
-It catches the things a string comparison can settle — required text missing,
+It catches the things a string comparison can settle: required text missing,
 blocked text present, a cited span absent from the payload, a tool call outside the
 allowed set, a refusal that never came. It does not pretend to catch factual truth
 or citation quality. The MVP is deterministic on purpose: a green check here is a
@@ -59,8 +59,8 @@ failing cases
 bottom line: 3 regression(s) are now pinned as deterministic eval cases.
 ```
 
-Three real failures — a fabricated citation, a leaked credential, a tool used
-outside its allowlist — each frozen into a check. Worst suite first, with the
+Three real failures (a fabricated citation, a leaked credential, a tool used
+outside its allowlist) each frozen into a check. Worst suite first, with the
 offending string in the room next to it.
 
 ## Live demo
@@ -91,17 +91,17 @@ ledgers and produces run-evidence packets a reviewer can check. The packets in
 `examples/run_evidence/` came from real factory runs in:
 
 - [procurement-negotiation-lab](https://github.com/AthenaTheOwl/procurement-negotiation-lab)
-  — a factory pipeline run, eight-event ledger, the bridge-demo packet.
+  (a factory pipeline run, eight-event ledger, the bridge-demo packet).
 - [supplier-risk-rag-agent](https://github.com/AthenaTheOwl/supplier-risk-rag-agent)
-  — an eval suite run behind a refusal-precision gate.
-- [ai-field-brief](https://github.com/AthenaTheOwl/ai-field-brief) — brief
+  (an eval suite run behind a refusal-precision gate).
+- [ai-field-brief](https://github.com/AthenaTheOwl/ai-field-brief): brief
   publishes across several weeks, fifteen-event ledgers each.
 - [chip-supply-chain-map](https://github.com/AthenaTheOwl/chip-supply-chain-map)
-  — a watchlist export from a TypeScript emitter, exercising the
+  supplies a watchlist export from a TypeScript emitter, exercising the
   `artifact://` ref form.
 
-The run-bundle envelope wraps that evidence in runtime-agnostic refs and hashes —
-run record, event ledger, model/tool fingerprint, replay status — so a custom
+The run-bundle envelope wraps that evidence in runtime-agnostic refs and hashes:
+run record, event ledger, model/tool fingerprint, replay status, so a custom
 factory run and an Agents SDK sandbox run can be compared by adapter and evidence
 hash, without trusting either framework's native trace format as the only record.
 
@@ -205,7 +205,7 @@ CLI. The packet validates against `schemas/run-evidence.schema.json`. See
 for the full portfolio packet table, regeneration steps, and upstream
 emitter decisions.
 
-Run-evidence packets record what surrounded a run — inputs, tool and MCP
+Run-evidence packets record what surrounded a run: inputs, tool and MCP
 surfaces, policy decisions, approval events, artifact diffs, gate results,
 trace refs, rollback refs. The published schema is
 `schemas/run-evidence.schema.json` with id

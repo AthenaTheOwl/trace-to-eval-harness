@@ -173,13 +173,13 @@ top ledger paths. The log file is gitignored;
   cover the grammar exhaustively.
 - Extend the `evidence` subparser instead of adding a top-level
   `validate-chain`. Rejected because `validate-chain` is its own
-  contract surface — four stages, one OK-or-FAIL report — and CI
+  contract surface (four stages, one OK-or-FAIL report) and CI
   workflows call it by name. Top-level placement matches the
   invocation pattern.
 - Skip the audit log. Rejected because without a usage trail there
   is no answer to "is anyone actually running this." The log is
   cheap (one JSONL line per call), gitignored (no repo bloat), and
-  unlocks the `audit summary` subcommand.
+  adds the `audit summary` subcommand.
 
 ## rationale
 
