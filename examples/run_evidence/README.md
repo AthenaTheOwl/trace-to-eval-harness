@@ -77,7 +77,7 @@ through a producer-side DEC.
 Every packet now carries `repo://<repo>@<sha>/<path>` URIs in
 `run_record_ref`, `event_log_ref`, `sandbox_image_ref`, and (for
 producers that emit file artifacts) the entries of `artifact_refs`.
-The chip-supply-chain-map packet additionally exercises the
+The chip-supply-chain-map packet also exercises the
 `artifact://<repo>/<id>` form for its logical watchlist packet that
 has no on-disk path.
 
@@ -119,6 +119,6 @@ handshake, repeated across the portfolio:
   review surface can consume.
 
 The bridge is the contract; the packets here are what it produces in
-practice -- with producer identity, Run-record hashes, replay-
+practice, with producer identity, Run-record hashes, replay-
 equivalence hashes, and now portable `repo://` URIs so any consumer
 can trace a packet back to a specific run at a specific commit.
