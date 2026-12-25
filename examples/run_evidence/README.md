@@ -13,8 +13,10 @@ activity. [Original ledgers](https://github.com/AthenaTheOwl/ai-field-brief/tree
 
 The [December 20 Field Brief packet](run-w51-20261220.packet.json) records 21 events and 19 gate results for W51. Its brief and metadata refs point to the [published content](https://github.com/AthenaTheOwl/ai-field-brief/tree/d809bf4490f8c3dd1cbc4efce0fffc8f2d0d86da/briefs/2026-W51). Its [event log](https://github.com/AthenaTheOwl/ai-field-brief/blob/d2b3f53af86c282cfdbed60ffa5643d8efd5cd62/ops/event-ledger/run-w51-20261220.jsonl) and [run record](https://github.com/AthenaTheOwl/ai-field-brief/blob/d2b3f53af86c282cfdbed60ffa5643d8efd5cd62/ops/run-records/run-w51-20261220.json) arrived in the next revision. The gates cover publication checks. The benchmark scores printed in the article come from the papers its author cites.
 
+The [December 25 Field Brief packet](run-w52-20261225.packet.json) records 15 events and 13 gate results for W52. Twelve are passed checks. The thirteenth, `gate.run.evidence_recorded`, notes that the run evidence was filed and has status `unknown`. The brief and metadata refs point to the [published content](https://github.com/AthenaTheOwl/ai-field-brief/tree/beeb5906be9d1f99047636088b434f89932b7e49/briefs/2026-W52). The [event log](https://github.com/AthenaTheOwl/ai-field-brief/blob/ffcdad1b0abe6bdc9824bbb76cf28e616d0a2b6e/ops/event-ledger/run-w52-20261225.jsonl) and [run record](https://github.com/AthenaTheOwl/ai-field-brief/blob/ffcdad1b0abe6bdc9824bbb76cf28e616d0a2b6e/ops/run-records/run-w52-20261225.json) were added in the next revision. The 861 injections and other figures in the article come from its cited sources, and these gates do not test them.
+
 ```bash
-python -m trace_to_eval evidence validate examples/run_evidence/run-w51-20261220.packet.json
+python -m trace_to_eval evidence validate examples/run_evidence/run-w52-20261225.packet.json
 ```
 
 Packets in this directory follow the v2.1 packet shape
