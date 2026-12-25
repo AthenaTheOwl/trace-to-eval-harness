@@ -1,0 +1,161 @@
+{
+  "approval_events": [
+    {
+      "actor": null,
+      "source_event_id": "b1029e18-46d7-4e85-92d3-b50c5d90e7c0",
+      "status": "unknown",
+      "subject": "pipeline.complete"
+    }
+  ],
+  "artifact_diffs": [],
+  "artifact_hashes": [
+    {
+      "hash": "a3ee8f064cb8d800d0e8075a2375ef487aeb7980851aa8a645f4969effdb7871",
+      "ref": "repo://ai-field-brief@ae9373c9c951a97b03d9dee4bbc2ecdec5b617f3/briefs/2026-W46/brief.md"
+    },
+    {
+      "hash": "1ea2d8085388b66f146955d1b9d34a6cfd710535c2b3b6d2de034a707933ae6c",
+      "ref": "repo://ai-field-brief@ae9373c9c951a97b03d9dee4bbc2ecdec5b617f3/briefs/2026-W46/meta.yaml"
+    }
+  ],
+  "artifact_refs": [
+    {
+      "artifact_id": "repo://ai-field-brief@ae9373c9c951a97b03d9dee4bbc2ecdec5b617f3/briefs/2026-W46/brief.md",
+      "kind": "brief",
+      "ref": "repo://ai-field-brief@ae9373c9c951a97b03d9dee4bbc2ecdec5b617f3/briefs/2026-W46/brief.md"
+    },
+    {
+      "artifact_id": "repo://ai-field-brief@ae9373c9c951a97b03d9dee4bbc2ecdec5b617f3/briefs/2026-W46/meta.yaml",
+      "kind": "meta",
+      "ref": "repo://ai-field-brief@ae9373c9c951a97b03d9dee4bbc2ecdec5b617f3/briefs/2026-W46/meta.yaml"
+    }
+  ],
+  "cost_usage": null,
+  "event_log_hash": "0400e6f5867202243f89a8f51b029872143dc98011f1da09c556e29bb81b5126",
+  "event_log_ref": "repo://ai-field-brief@cb0c388fef02f79d84e3f45e691ffef3cca472c5/ops/event-ledger/run-w46-20261208.jsonl",
+  "gate_results": [
+    {
+      "name": "voice_lint",
+      "source_event_id": "abacdbe9-9961-4a9b-8095-4822fbfe8006",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "check_no_bom",
+      "source_event_id": "231bf4f0-face-4011-889c-b528b791e5b7",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "spec_check",
+      "source_event_id": "feac2ca3-68e6-4ce5-86c2-3ff753c53eee",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "validate_schemas",
+      "source_event_id": "1e5ca451-c1b8-42c3-9d2c-0e8a2e731e94",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "validate_registry",
+      "source_event_id": "4ef664dc-4e9d-4f69-922d-4b4459777ac5",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "validate_decisions",
+      "source_event_id": "37f14fa7-3164-4d9a-98fe-1acf00966e84",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "validate_roles",
+      "source_event_id": "63cdb195-0969-4411-9496-841c461bacdf",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "validate_tools",
+      "source_event_id": "f16a6cb8-7680-4990-8d0b-d2aad2d3a8ed",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "validate_policies",
+      "source_event_id": "2163b1e0-1f2d-46ca-af52-c9977e52afa7",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "validate_brief_fields",
+      "source_event_id": "4d9c22a6-9f87-4af0-9447-3039dd4ce27a",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "validate_editorial_evidence",
+      "source_event_id": "5398a070-634d-488a-a987-f2128ffc6cd7",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "validate_matrix_cells",
+      "source_event_id": "bfcd8eb7-27a6-4a0f-8b40-7fbfdd625bce",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "validate_skills",
+      "source_event_id": "7bf46625-dc2f-41ec-b140-c17c58592ce7",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "validate_dreams",
+      "source_event_id": "517a2dcc-7cf0-4971-969e-936667cbe556",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "check_schema_cache_freshness",
+      "source_event_id": "85c95a89-7f83-4da4-836c-a1c602a11364",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "name": "gate.run.evidence_recorded",
+      "source_event_id": "374f1138-5aaf-4d25-978c-b531f7ee434d",
+      "status": "unknown",
+      "summary": null
+    }
+  ],
+  "generated_at": "2026-12-08T14:32:33Z",
+  "input_refs": [
+    {
+      "description": "CDCP event log input",
+      "hash": "sha256:0400e6f5867202243f89a8f51b029872143dc98011f1da09c556e29bb81b5126",
+      "kind": "event-log",
+      "uri": "repo://ai-field-brief@cb0c388fef02f79d84e3f45e691ffef3cca472c5/ops/event-ledger/run-w46-20261208.jsonl"
+    }
+  ],
+  "mcp_servers": [],
+  "model": null,
+  "notes": [
+    "Generated from CDCP event log + producer Run record; refs and hashes preserve provenance."
+  ],
+  "policy_decisions": [],
+  "producer_run_id": "run-w46-20261208",
+  "prompt_snapshot_hash": "3c96e298eb00de639424569c650b43984a03b1ee702d7768629d7aa5f14bc6dc",
+  "rollback_refs": [],
+  "run_id": "run-w46-20261208",
+  "run_record_hash": "5b8afeb8a6b61d27651d7af445e743b21ee7197f3b12e8a1737846975a5db094",
+  "run_record_ref": "repo://ai-field-brief@cb0c388fef02f79d84e3f45e691ffef3cca472c5/ops/run-records/run-w46-20261208.json",
+  "runtime_provider": "cdcp-event-log",
+  "sandbox_image_ref": "repo://ai-field-brief@ae9373c9c951a97b03d9dee4bbc2ecdec5b617f3/",
+  "schema_version": "2.1.0",
+  "tool_calls": [],
+  "tool_schemas_snapshot_hash": "0485846176d2661285a229dea99084b5454ea96346607818a685ef86f8701b7c",
+  "trace_refs": []
+}

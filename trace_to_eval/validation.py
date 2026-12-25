@@ -9,8 +9,10 @@ import yaml
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
 
-ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SCHEMA_DIR = ROOT / "schemas"
+_PACKAGE_DIR = Path(__file__).resolve().parent
+DEFAULT_SCHEMA_DIR = _PACKAGE_DIR / "_schemas"
+if not DEFAULT_SCHEMA_DIR.is_dir():
+    DEFAULT_SCHEMA_DIR = _PACKAGE_DIR.parent / "schemas"
 
 SCHEMA_FILES = {
     "trace": "trace.schema.json",

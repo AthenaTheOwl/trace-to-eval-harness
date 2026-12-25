@@ -4,6 +4,21 @@ This directory holds canonical example packets produced from real CDCP
 event logs. Each `*.packet.json` validates against
 [`schemas/run-evidence.schema.json`](../../schemas/run-evidence.schema.json).
 
+The five `run-w45-20261208` through `run-w49-20261208` packets come from the
+December 8 retrospective publication run for each issue. Each ledger contains
+18 events and 16 gate results. Their content refs point to the edition
+revision. The run-record and event-log refs point to the later revision that
+actually added those records. The timestamps describe December 8 publishing
+activity. [Original ledgers](https://github.com/AthenaTheOwl/ai-field-brief/tree/cb0c388fef02f79d84e3f45e691ffef3cca472c5/ops/event-ledger)
+
+The [December 20 Field Brief packet](run-w51-20261220.packet.json) records 21 events and 19 gate results for W51. Its brief and metadata refs point to the [published content](https://github.com/AthenaTheOwl/ai-field-brief/tree/d809bf4490f8c3dd1cbc4efce0fffc8f2d0d86da/briefs/2026-W51). Its [event log](https://github.com/AthenaTheOwl/ai-field-brief/blob/d2b3f53af86c282cfdbed60ffa5643d8efd5cd62/ops/event-ledger/run-w51-20261220.jsonl) and [run record](https://github.com/AthenaTheOwl/ai-field-brief/blob/d2b3f53af86c282cfdbed60ffa5643d8efd5cd62/ops/run-records/run-w51-20261220.json) arrived in the next revision. The gates cover publication checks. The benchmark scores printed in the article come from the papers its author cites.
+
+The [December 25 Field Brief packet](run-w52-20261225.packet.json) records 15 events and 13 gate results for W52. Twelve are passed checks. The thirteenth, `gate.run.evidence_recorded`, notes that the run evidence was filed and has status `unknown`. The brief and metadata refs point to the [published content](https://github.com/AthenaTheOwl/ai-field-brief/tree/beeb5906be9d1f99047636088b434f89932b7e49/briefs/2026-W52). The [event log](https://github.com/AthenaTheOwl/ai-field-brief/blob/ffcdad1b0abe6bdc9824bbb76cf28e616d0a2b6e/ops/event-ledger/run-w52-20261225.jsonl) and [run record](https://github.com/AthenaTheOwl/ai-field-brief/blob/ffcdad1b0abe6bdc9824bbb76cf28e616d0a2b6e/ops/run-records/run-w52-20261225.json) were added in the next revision. The 861 injections and other figures in the article come from its cited sources, and these gates do not test them.
+
+```bash
+python -m trace_to_eval evidence validate examples/run_evidence/run-w52-20261225.packet.json
+```
+
 Packets in this directory follow the v2.1 packet shape
 ([`DEC-TTE-009`](../../decisions/DEC-TTE-009-packet-generator-resolves-repo-uris.md)
 amends
@@ -64,7 +79,7 @@ through a producer-side DEC.
 Every packet now carries `repo://<repo>@<sha>/<path>` URIs in
 `run_record_ref`, `event_log_ref`, `sandbox_image_ref`, and (for
 producers that emit file artifacts) the entries of `artifact_refs`.
-The chip-supply-chain-map packet additionally exercises the
+The chip-supply-chain-map packet also exercises the
 `artifact://<repo>/<id>` form for its logical watchlist packet that
 has no on-disk path.
 
@@ -106,6 +121,6 @@ handshake, repeated across the portfolio:
   review surface can consume.
 
 The bridge is the contract; the packets here are what it produces in
-practice -- with producer identity, Run-record hashes, replay-
+practice, with producer identity, Run-record hashes, replay-
 equivalence hashes, and now portable `repo://` URIs so any consumer
 can trace a packet back to a specific run at a specific commit.

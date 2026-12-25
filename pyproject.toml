@@ -22,8 +22,19 @@ dev = [
 [project.scripts]
 trace-to-eval = "trace_to_eval.cli:main"
 
-[tool.setuptools.packages.find]
-include = ["trace_to_eval*"]
+[tool.setuptools]
+packages = ["trace_to_eval", "trace_to_eval._schemas", "trace_to_eval._event_schema", "trace_to_eval._demo"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+"trace_to_eval._schemas" = "schemas"
+"trace_to_eval._event_schema" = "ops/schemas-cache"
+"trace_to_eval._demo" = "reports"
+
+[tool.setuptools.package-data]
+"trace_to_eval._schemas" = ["*.schema.json"]
+"trace_to_eval._event_schema" = ["event.schema.json"]
+"trace_to_eval._demo" = ["run.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -18,11 +18,11 @@ schema set from athena-site.
 
 Each role folder under `.agents/roles/<id>/` carries:
 
-- `role.yaml` — schema-validated contract.
-- `instructions.md` — narrative for human and agent readers.
-- `tools.yaml` — the role's allowed tool subset.
-- `gates.yaml` — the gates the role's run must pass.
-- `output.schema.json` — the schema for the role's primary output.
+- `role.yaml`: schema-validated contract.
+- `instructions.md`: narrative for human and agent readers.
+- `tools.yaml`: the role's allowed tool subset.
+- `gates.yaml`: the gates the role's run must pass.
+- `output.schema.json`: the schema for the role's primary output.
 
 ## Tools
 

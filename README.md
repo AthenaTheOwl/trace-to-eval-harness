@@ -14,7 +14,7 @@ you feed it the JSON, review the generated YAML, and from then on a deterministi
 check carries the failure. No model key, no judge model, no network. The check
 either passes or it doesn't.
 
-It catches the things a string comparison can settle — required text missing,
+It catches the things a string comparison can settle: required text missing,
 blocked text present, a cited span absent from the payload, a tool call outside the
 allowed set, a refusal that never came. It does not pretend to catch factual truth
 or citation quality. The MVP is deterministic on purpose: a green check here is a
@@ -22,8 +22,9 @@ claim you can re-run, not a model's opinion you have to trust.
 
 ## Try it
 
-No arguments, no model key, offline. It reads the committed `reports/run.json` and
-prints which pinned regressions are failing, worst suite first:
+Run `trace-to-eval show` after installing the package to see which pinned
+regressions fail, worst suite first. It reads `reports/run.json` in your
+working directory when present and ships a copy of the example report.
 
 ```
 python -m trace_to_eval show
@@ -58,8 +59,8 @@ failing cases
 bottom line: 3 regression(s) are now pinned as deterministic eval cases.
 ```
 
-Three real failures — a fabricated citation, a leaked credential, a tool used
-outside its allowlist — each frozen into a check. Worst suite first, with the
+Three real failures (a fabricated citation, a leaked credential, a tool used
+outside its allowlist) each frozen into a check. Worst suite first, with the
 offending string in the room next to it.
 
 ## Live demo
@@ -90,17 +91,17 @@ ledgers and produces run-evidence packets a reviewer can check. The packets in
 `examples/run_evidence/` came from real factory runs in:
 
 - [procurement-negotiation-lab](https://github.com/AthenaTheOwl/procurement-negotiation-lab)
-  — a factory pipeline run, eight-event ledger, the bridge-demo packet.
+  (a factory pipeline run, eight-event ledger, the bridge-demo packet).
 - [supplier-risk-rag-agent](https://github.com/AthenaTheOwl/supplier-risk-rag-agent)
-  — an eval suite run behind a refusal-precision gate.
-- [ai-field-brief](https://github.com/AthenaTheOwl/ai-field-brief) — brief
+  (an eval suite run behind a refusal-precision gate).
+- [ai-field-brief](https://github.com/AthenaTheOwl/ai-field-brief): brief
   publishes across several weeks, fifteen-event ledgers each.
 - [chip-supply-chain-map](https://github.com/AthenaTheOwl/chip-supply-chain-map)
-  — a watchlist export from a TypeScript emitter, exercising the
+  supplies a watchlist export from a TypeScript emitter, exercising the
   `artifact://` ref form.
 
-The run-bundle envelope wraps that evidence in runtime-agnostic refs and hashes —
-run record, event ledger, model/tool fingerprint, replay status — so a custom
+The run-bundle envelope wraps that evidence in runtime-agnostic refs and hashes:
+run record, event ledger, model/tool fingerprint, replay status, so a custom
 factory run and an Agents SDK sandbox run can be compared by adapter and evidence
 hash, without trusting either framework's native trace format as the only record.
 
@@ -113,12 +114,10 @@ which names the six artifact types and the cross-repo schemas that gate each.
 ```powershell
 python -m pip install -e .[dev]
 python -m trace_to_eval ingest examples/traces/bad_citation.json --out eval_cases/generated.yaml
-python -m trace_to_eval from-cdcp-events ../portfolio-repo/ops/event-log --out eval_cases/cdcp
-python -m trace_to_eval evidence from-cdcp-events ../portfolio-repo/ops/event-log --out reports/run_evidence.json
+python -m trace_to_eval from-cdcp-events tests/fixtures/cdcp_events/event-log --out eval_cases/cdcp
+python -m trace_to_eval evidence from-cdcp-events tests/fixtures/cdcp_events/event-log --out reports/run_evidence.json
 python -m trace_to_eval evidence validate reports/run_evidence.json
 python -m trace_to_eval evidence validate --strict reports/run_evidence.json
-python -m trace_to_eval bundle create --run-id run-example --runtime-adapter local-baseline --run-record repo://repo/ops/run-records/run-example.json --event-ledger repo://repo/ops/event-ledger/run-example.jsonl --model-tools-fingerprint 0000000000000000000000000000000000000000000000000000000000000000 --generated-at 2026-06-17T00:00:00Z --out reports/run_bundle.json
-python -m trace_to_eval bundle validate reports/run_bundle.json
 python -m trace_to_eval validate trace examples/traces/bad_citation.json
 python -m trace_to_eval validate eval examples/eval_cases.yaml
 python -m trace_to_eval run examples/eval_cases.yaml --traces examples/traces --out reports/run.json
@@ -127,6 +126,9 @@ python -m trace_to_eval false-success examples/false_success --out reports/false
 ```
 
 The run command writes `reports/run.json` and `reports/run.md`. Add `--fail-on-failure` when a CI gate should exit non-zero on failed cases.
+
+The event-import fixture contains one failed gate and a deliberately malformed
+line. The importer reports the skipped line and still writes the gate's eval case.
 
 ## Stateful and repeated-run checks
 
@@ -203,22 +205,29 @@ CLI. The packet validates against `schemas/run-evidence.schema.json`. See
 for the full portfolio packet table, regeneration steps, and upstream
 emitter decisions.
 
-Run-evidence packets record what surrounded a run — inputs, tool and MCP
+Run-evidence packets record what surrounded a run: inputs, tool and MCP
 surfaces, policy decisions, approval events, artifact diffs, gate results,
 trace refs, rollback refs. The published schema is
 `schemas/run-evidence.schema.json` with id
-`https://trace-to-eval.dev/schemas/v1/run-evidence.schema.json`.
+`https://trace-to-eval.dev/schemas/v2-1/run-evidence.schema.json`.
+
+With the public `ai-field-brief` checkout alongside this repo, regenerate and
+verify its [W52 packet](examples/run_evidence/run-w52-20261225.packet.json) against the producer's original files. The December 25 publication logged 15 events and 13 gate results: 12 passed checks and one record with status `unknown`, which notes that the run evidence was filed.
 
 ```powershell
-python -m trace_to_eval evidence from-cdcp-events ../ai-field-brief/ops/event-log --out reports/run_evidence.json
+python -m trace_to_eval evidence from-cdcp-events ../ai-field-brief/ops/event-ledger/run-w52-20261225.jsonl --portfolio-root .. --out reports/run_evidence.json
 python -m trace_to_eval evidence validate reports/run_evidence.json
-python -m trace_to_eval evidence validate --strict reports/run_evidence.json
+python -m trace_to_eval evidence validate --strict reports/run_evidence.json --portfolio-root ..
 ```
 
-Schema validation checks packet shape. Strict validation also resolves every `repo://`
-reference in the current portfolio checkout and re-hashes the canonical Run record,
-event ledger, and artifacts. A fresh W31 packet passes this check; older examples whose
-source files changed or disappeared fail with the exact stale reference.
+The five December 8 publication runs cover W45 through W49. Each records 18 events,
+including 16 gate results. Their brief content and later publication records live
+at different revisions. Strict validation in a Git checkout checks that the
+referenced revision contains the file and that the stored digest matches the
+file as it was at that revision. A later correction to the file leaves the
+older reference valid. Git line-ending normalization applies before
+comparison. An exported directory without Git history supports only the local
+file check. [Five publication ledgers](https://github.com/AthenaTheOwl/ai-field-brief/tree/cb0c388fef02f79d84e3f45e691ffef3cca472c5/ops/event-ledger)
 
 The committed packet set can also be inspected as one producer dashboard, while the
 audit summary records successful and failed CLI use:
@@ -239,18 +248,22 @@ Claude Code, Codex, local Python, and custom factory runs.
 
 ```powershell
 python -m trace_to_eval bundle create `
-  --run-id run-example `
-  --runtime-adapter openai-agents-sdk `
-  --run-record repo://ai-field-brief/ops/run-records/run-example.json `
-  --event-ledger repo://ai-field-brief/ops/event-ledger/run-example.jsonl `
+  --portfolio-root . `
+  --run-id run-fixture000a `
+  --runtime-adapter local-baseline `
+  --run-record tests/fixtures/cdcp_events/run-records/run-fixture000a.json `
+  --event-ledger tests/fixtures/cdcp_events/event-log/2026-05-25.jsonl `
   --model-tools-fingerprint 0000000000000000000000000000000000000000000000000000000000000000 `
   --generated-at 2026-06-17T00:00:00Z `
   --replay-status not_attempted `
   --out reports/run_bundle.json
 
 python -m trace_to_eval bundle validate reports/run_bundle.json
-python -m trace_to_eval bundle compare reports/run_bundle_a.json reports/run_bundle_b.json
 ```
+
+The example uses the synthetic producer record and a placeholder model/tool
+fingerprint. For two recorded runs, `trace-to-eval bundle compare A.json B.json`
+compares their fingerprints, emitted artifacts, and replay status.
 
 The bundle does not require one vendor runtime. It requires stable refs,
 hashes, and replay status, so a reviewer can compare a custom factory run

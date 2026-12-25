@@ -15,6 +15,7 @@ Legacy local paths remain accepted for migration interop.
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 from typing import Optional, Tuple
 
@@ -40,6 +41,46 @@ def parse_artifact_uri(uri: str) -> Optional[Tuple[str, str]]:
     if match is None:
         return None
     return match["repo"], match["id"]
+
+
+def git_output(repo: Path, *args: str) -> bytes | None:
+    try:
+        result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True)
+    except FileNotFoundError:
+        return None
+    return result.stdout if result.returncode == 0 else None
+
+
+def pinned_file(ref: str, portfolio_root: Path, *, match_working: bool = False) -> bytes | None:
+    """Read the file a Git pin names, as it was at the pinned revision.
+
+    A pin names content at a revision. The file may have been corrected since,
+    so a later edit to the working copy does not invalidate an older pin.
+    Pass ``match_working=True`` when choosing a pin for the file as it is now:
+    the candidate revision must then hold exactly the working content.
+    """
+    parsed = parse_repo_uri(ref)
+    if parsed is None:
+        return None
+    name, revision, relative = parsed
+    repo = portfolio_root / name
+    if not (repo / ".git").exists():
+        return None  # Permit the existing working-file check for non-Git exports.
+    path = (repo / relative).resolve()
+    if not path.is_relative_to(repo.resolve()) or not path.is_file():
+        raise ValueError(f"missing source file for {ref}")
+    spec = f"{revision}:{relative}"
+    expected = git_output(repo, "rev-parse", "--verify", spec)
+    if not expected:
+        raise ValueError(f"file absent at pinned revision: {ref}")
+    if match_working:
+        actual = git_output(repo, "hash-object", f"--path={relative}", "--", str(path))
+        if actual != expected:
+            raise ValueError(f"working file differs from pinned revision: {ref}")
+    data = git_output(repo, "cat-file", "blob", spec)
+    if data is None:
+        raise ValueError(f"could not read pinned blob: {ref}")
+    return data
 
 
 def resolve_repo_uri(uri: str, portfolio_root: Path) -> Optional[Path]:

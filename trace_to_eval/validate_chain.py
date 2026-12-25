@@ -43,7 +43,9 @@ from .run_evidence import (
 from .validation import validate_document
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHED_EVENT_SCHEMA = ROOT / "ops" / "schemas-cache" / "event.schema.json"
+CACHED_EVENT_SCHEMA = Path(__file__).parent / "_event_schema" / "event.schema.json"
+if not CACHED_EVENT_SCHEMA.is_file():
+    CACHED_EVENT_SCHEMA = ROOT / "ops" / "schemas-cache" / "event.schema.json"
 
 
 class ChainValidationError(ValueError):

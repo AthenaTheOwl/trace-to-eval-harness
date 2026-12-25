@@ -25,26 +25,26 @@ The cross-repo `dream-output.schema.json` defines mode strings; the
 list below documents the eight cognitive modes the dream job
 exercises.
 
-1. **memory_consolidation** — read the last week of runs and roll
+1. **memory_consolidation**: read the last week of runs and roll
    up recurring observations into a `memory_update` candidate
    against a target memory file.
-2. **failure_clustering** — read the last week of failures and
+2. **failure_clustering**: read the last week of failures and
    cluster by root cause. Each cluster becomes a `backlog_item`
    candidate.
-3. **adversarial_simulation** — generate inputs designed to break a
+3. **adversarial_simulation**: generate inputs designed to break a
    known-fragile path. Each reproducible breakage becomes a
    `test_generation` candidate.
-4. **counterfactual_replay** — re-run past decisions with one input
+4. **counterfactual_replay**: re-run past decisions with one input
    changed; flag cases where the changed input would have flipped
    the verdict.
-5. **skill_extraction** — recognize a pattern that has repeated
+5. **skill_extraction**: recognize a pattern that has repeated
    three or more times in commits or runs; package it into a
    `skill_patch` candidate.
-6. **golden_test_generation** — find inputs that produced a known-good
+6. **golden_test_generation**: find inputs that produced a known-good
    output and propose them as gate tests so the output stays stable.
-7. **redundancy_pruning** — find rules, checks, or DECs that have
+7. **redundancy_pruning**: find rules, checks, or DECs that have
    not fired or been touched in a long time; propose pruning.
-8. **release_retrospective** — read the last week of release ledger
+8. **release_retrospective**: read the last week of release ledger
    entries; cluster by axis (gate misfires, scope creep, test gaps);
    propose process changes.
 
