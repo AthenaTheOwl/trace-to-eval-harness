@@ -22,6 +22,21 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "referencing"
         update-types: ["version-update:semver-major"]
+    # Packages that have to move together arrive in one pull request.
+    # Groups cover minor and patch updates only: a major is either ignored
+    # above or arrives alone.
+    groups:
+      test-tooling:
+        patterns:
+          - "pytest"
+          - "pytest-*"
+          - "hypothesis"
+        update-types: ["minor", "patch"]
+      schema-validation:
+        patterns:
+          - "jsonschema"
+          - "referencing"
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: github-actions
     directory: "/"
